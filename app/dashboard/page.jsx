@@ -167,15 +167,6 @@ const Dashboard = () => {
                             </div>
                         </CardHeader>
                         <CardContent>
-                            <p>Card Content</p>
-                        </CardContent>
-                    </Card>
-
-                    <Card className={"card-glass"}>
-                        <CardHeader>
-                            <CardTitle>Card Title</CardTitle>
-                        </CardHeader>
-                        <CardContent>
                             {postsLoading ? (
                                 <BarLoader width={"100%"} color="#D8B4FE" />
                             ) : !recentPosts || recentPosts.length === 0 ? (
@@ -257,15 +248,6 @@ const Dashboard = () => {
                                     ))}
                                 </div>
                             )}
-                        </CardContent>
-                    </Card>
-
-                    <Card className={"card-glass"}>
-                        <CardHeader>
-                            <CardTitle>Card Title</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <p>Card Content</p>
                         </CardContent>
                     </Card>
 
