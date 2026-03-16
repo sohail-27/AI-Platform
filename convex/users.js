@@ -1,4 +1,6 @@
+import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import { internal } from "./_generated/api";
 
 export const store = mutation({
     args: {},
@@ -42,7 +44,7 @@ export const getCurrentUser = query({
     handler: async (ctx) => {
         const identity = await ctx.auth.getUserIdentity();
         if (!identity) {
-            throw new Error("Called getCurrentUser without authentication present");
+            return null;
         }
         const user = await ctx.db
             .query("users")
@@ -58,3 +60,69 @@ export const getCurrentUser = query({
     },
 })
 
+// Update username (checks availability and updates)
+export const updateUsername = mutation({
+    args: {
+        username: v.string(),
+    },
+    handler: async (ctx, args) => {
+        const user = await ctx.runQuery(internal.users.getCurrentUser);
+
+        const usernameRegex = /^[a-zA-Z0-9_-]+$/
+
+        if (!usernameRegex.test(args.username)) {
+            throw new Error("Username can only contain letters, numbers, underscores ans hyphens");
+        }
+
+        if (args.username.length < 3 || args.username.length > 20) {
+            throw new Error("Username must be between 2 and 20 characters")
+        }
+
+        if (args.username !== user.username) {
+            const existingUser = await ctx.db
+                .query("users")
+                .withIndex("by_username", (q) => q.eq("username", args.username))
+                .unique()
+
+            if (existingUser) {
+                throw new Error("Username is already taken")
+            }
+        }
+
+        await ctx.db.patch(user._id, {
+            username: args.username,
+            lastActive: Date.now()
+        })
+
+        return user._id;
+
+    },
+})
+
+// Get user by username (for public profiles)
+export const getByUsername = query({
+    args: { username: v.string() },
+    handler: async (ctx, args) => {
+        if (!args.username) {
+            return null;
+        }
+
+        const user = await ctx.db
+            .query("users")
+            .filter((q) => q.eq(q.field("username"), args.username))
+            .unique();
+
+        if (!user) {
+            return null;
+        }
+
+        // Return only public fields
+        return {
+            _id: user._id,
+            name: user.name,
+            username: user.username,
+            imageUrl: user.imageUrl,
+            createdAt: user.createdAt,
+        };
+    },
+});

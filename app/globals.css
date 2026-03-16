@@ -119,7 +119,36 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* Text Gradient - Complex gradient used across the app */
+.gradient-text-primary {
+  @apply bg-linear-to-r from-white via-purple-200 to-blue-200 bg-clip-text text-transparent;
+}
+
+.gradient-text-accent {
+  @apply bg-linear-to-r from-white to-gray-300 bg-clip-text text-transparent;
+}
+
+/* Glass Card Effect - Complex background/border combination used frequently */
+.card-glass {
+  @apply bg-gray-900/50 border-gray-800 hover:border-purple-500/50;
+}
+
+/* Prose content: respect inline text-align from TipTap editor (justify, center, right etc.) */
+.prose p,
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6,
+.prose li {
+  text-align: inherit;
+  hyphens: none;
+  -webkit-hyphens: none;
 }
